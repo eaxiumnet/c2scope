@@ -71,7 +71,8 @@ class Trace:
         """The hook texts; the first call describes c2.dll's functions for c2scope."""
         from image import Image
         img = Image("c2")
-        loose = img.base + c2trace.TEXT_HDR_VSIZE + 0x1000 if c2build.table() else 0
+        bounds = getattr(img, "text_bounds", None)
+        loose = bounds[1] if bounds is not None else (img.base + c2trace.TEXT_HDR_VSIZE + 0x1000 if c2build.table() else 0)
         self.image = dict(base=img.base, loose_end=loose, functions=[
             dict(va=r["va"], size=r["size"], symbol=r["symbol"], chunk=r.get("flags") == "chunk") for r in img.rows])
         self.info = write_json(os.path.join(self.d, "info.json"), dict(image=self.image))

@@ -212,9 +212,12 @@ def parse_rust(text, img, func=None):
         log, cfg, out = (os.path.join(d, n) for n in ("log", "cfg.json", "out.json"))
         with open(log, "w", encoding="utf-8", errors="replace", newline="") as fp:
             fp.write(text)
+        bounds = getattr(img, "text_bounds", None)
+        has_table = bounds is not None if bounds is not None else bool(c2trace.c2build.table())
+        text_vsize = (bounds[1] - bounds[0]) if bounds else c2trace.TEXT_HDR_VSIZE
         with open(cfg, "w") as fp:
             json.dump(dict(log=log, out=out, want=func or None, roles=[ROLE[i] for i in range(len(ROLE))], base=img.base,
-                           text_vsize=c2trace.TEXT_HDR_VSIZE, has_table=bool(c2trace.c2build.table()),
+                           text_vsize=text_vsize, has_table=has_table,
                            funcs=[[va, img.by_va[va]["size"], img.by_va[va]["symbol"]] for va in img.starts],
                            build=c2trace.c2build.name(), params=parse_params()), fp)
         r = subprocess.run([c2trace.engine_exe(), "symkeys", "parse", cfg], capture_output=True, text=True)

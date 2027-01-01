@@ -491,14 +491,21 @@ impl Image {
         self.relocs.get_or_init(|| self.pe.relocs())
     }
 
+    /// The bounds (lo, hi) of the .text a sparse index covers; None for a full index (the default build, or another
+    /// binary in Bin/). Recorded when the image was opened, while C2_BUILD still selected it.
+    pub fn sparse_text(&self) -> Option<(u32, u32)> {
+        let vs = self.loose_text?;
+        let lo = self.pe.base + 0x1000;
+        Some((lo, lo + vs))
+    }
+
     /// The function va lies in. In a build without a PDB (functions scattered, sizes unknown) any .text address is
     /// given back as a row of its own: the caller answers for its being an instruction nothing branches into.
     pub fn containing(&self, va: u32) -> Option<Row> {
         let r = self.index.before(va).filter(|r| va < r.end());
         if r.is_none() {
-            if let Some(vs) = self.loose_text {
-                let lo = self.pe.base + 0x1000;
-                if lo <= va && va < lo + vs {
+            if let Some((lo, hi)) = self.sparse_text() {
+                if lo <= va && va < hi {
                     return Some(Row::table(va, 16, &format!("{:08x}", va), RowKind::Address));
                 }
             }

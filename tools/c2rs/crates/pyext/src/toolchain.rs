@@ -98,6 +98,15 @@ impl PyImage {
     fn size(&self) -> u32 {
         self.0.pe.size
     }
+    /// whether the index is sparse: any .text address has a row of its own
+    #[getter]
+    fn sparse(&self) -> bool {
+        self.0.sparse_text().is_some()
+    }
+    /// the (lo, hi) bounds of that index's .text; None when the index is full
+    fn text_bounds(&self) -> Option<(u32, u32)> {
+        self.0.sparse_text()
+    }
     /// [row]: dicts of va, size, symbol, flags (and pdb; and size_src, module, obj of an index file)
     fn rows<'py>(&self, py: Python<'py>) -> PyResult<Vec<Bound<'py, PyDict>>> {
         self.0.index.rows.iter().map(|r| row(py, r)).collect()

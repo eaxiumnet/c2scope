@@ -39,7 +39,8 @@ def _data(img):
 
 
 class Image:
-    _LAZY = {"rows": lambda s: s._native.rows(), "imports": lambda s: s._native.imports(), "relocs": lambda s: s._native.relocs(),
+    _LAZY = {"sparse": lambda s: s._native.sparse, "text_bounds": lambda s: s._native.text_bounds(),
+             "rows": lambda s: s._native.rows(), "imports": lambda s: s._native.imports(), "relocs": lambda s: s._native.relocs(),
              "by_va": _by_va, "by_sym": _by_sym, "starts": lambda s: sorted(s.by_va), "pe": _pe, "data": _data}
 
     def __init__(self, name, native=None):
